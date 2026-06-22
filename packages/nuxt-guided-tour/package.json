@@ -13,6 +13,14 @@
       "types": "./dist/types.d.mts",
       "import": "./dist/module.mjs"
     },
+    "./composables": {
+      "types": "./dist/runtime/composables/useTour.d.ts",
+      "import": "./dist/runtime/composables/useTour.js"
+    },
+    "./types": {
+      "types": "./dist/runtime/types.d.ts",
+      "import": "./dist/runtime/types.js"
+    },
     "./theme": "./dist/runtime/styles/tour-theme.css"
   },
   "main": "./dist/module.mjs",
@@ -31,13 +39,13 @@
     "@nuxt/schema": ">=3.17.0"
   },
   "peerDependencies": {
-    "@nuxt/ui": ">=3.0.0",
+    "@nuxt/ui": ">=3.0.0 <5.0.0",
     "@vueuse/core": ">=10.0.0",
     "nuxt": ">=3.0.0"
   },
   "peerDependenciesMeta": {
     "@nuxt/ui": {
-      "optional": false
+      "optional": true
     },
     "@vueuse/core": {
       "optional": false

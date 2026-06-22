@@ -8,6 +8,18 @@ export interface ModuleOptions {
   prefix?: string
 
   /**
+   * Name the tour composable is auto-imported under.
+   *
+   * Defaults to `useGuidedTour` to avoid colliding with `@nuxt/ui` v4's
+   * built-in `useTour` auto-import (the two have completely different,
+   * incompatible APIs). Set a custom string to rename it, or set to `false`
+   * to disable the auto-import entirely and import it explicitly from
+   * `nuxt-guided-tour/composables`.
+   * @default 'useGuidedTour'
+   */
+  composableName?: string | false
+
+  /**
    * Highlight ring color (any valid CSS color).
    * @default '#22c55e' (green)
    */
@@ -30,6 +42,7 @@ export default defineNuxtModule<ModuleOptions>({
   },
   defaults: {
     prefix: 'Tour',
+    composableName: 'useGuidedTour',
     highlightColor: '#22c55e',
     highlightColorBright: '#4ade80'
   },
@@ -42,12 +55,17 @@ export default defineNuxtModule<ModuleOptions>({
       prefix: options.prefix
     })
 
-    // Register composables
-    addImports({
-      name: 'useTour',
-      as: 'useTour',
-      from: resolve('./runtime/composables/useTour')
-    })
+    // Register the composable under a collision-proof name (opt-out via `false`).
+    // The underlying exported symbol stays `useTour`; only the auto-import alias
+    // changes, so it never clashes with `@nuxt/ui` v4's built-in `useTour`.
+    // Consumers can always import it explicitly from `nuxt-guided-tour/composables`.
+    if (options.composableName !== false) {
+      addImports({
+        name: 'useTour', // exported symbol in the runtime file
+        as: options.composableName || 'useGuidedTour', // global name consumers call
+        from: resolve('./runtime/composables/useTour')
+      })
+    }
 
     // Push tour CSS
     nuxt.options.css.push(resolve('./runtime/styles/tour.css'))

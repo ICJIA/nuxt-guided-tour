@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { tourConfig, introSlides } from './tour.config'
 
-const tour = useTour(tourConfig)
+const tour = useGuidedTour(tourConfig)
 
 // Tour flow state
 const showWelcome = ref(false)

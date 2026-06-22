@@ -12,7 +12,9 @@
 
 import { tourConfig, introSlides } from '~/tour.config'
 
-const tour = useTour(tourConfig)
+// Auto-imported as `useGuidedTour` (renamed from `useTour` to avoid colliding
+// with @nuxt/ui v4's built-in `useTour`).
+const tour = useGuidedTour(tourConfig)
 
 // Flow state: which phase is visible
 const showWelcome = ref(false)
