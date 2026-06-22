@@ -5,6 +5,17 @@ All notable changes to `nuxt-guided-tour` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.1] - 2026-06-22
+
+### Changed
+
+- The tour popover (`TourOverlay`) now uses a **fixed body height**, so the modal
+  — and the Skip/Back/Next footer — is the same size on every step. Taller steps
+  scroll inside the body instead of growing the modal, so the "Next" button no
+  longer moves between steps and can be clicked repeatedly without repositioning
+  the pointer. Tunable via the new `--tour-popover-body-height` CSS variable
+  (default `9rem`; set `auto` to restore content-based sizing).
+
 ## [0.5.0] - 2026-06-22
 
 First npm release to include the composable rename and the fixes that landed

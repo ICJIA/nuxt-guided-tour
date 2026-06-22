@@ -254,7 +254,6 @@ const isLastStep = computed(() => props.progress.current === props.progress.tota
 .tour-card {
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
   background: #f8fafc !important;
-  min-height: 320px;
   display: flex;
   flex-direction: column;
 }
@@ -317,9 +316,13 @@ const isLastStep = computed(() => props.progress.current === props.progress.tota
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 
+/* Fixed height so the popover — and therefore the Skip/Back/Next footer — is the
+   same size on every step. Users can keep the pointer still and click "Next"
+   without chasing a moving button. Content taller than this scrolls within the
+   body. Tune with --tour-popover-body-height (e.g. a larger value, or `auto` to
+   size to content like before). */
 .tour-body {
-  min-height: 120px;
-  max-height: 220px;
+  height: var(--tour-popover-body-height, 9rem);
   overflow-y: auto;
 }
 
