@@ -49,6 +49,27 @@ function createBuiltInAnnouncer(): (message: string, priority?: 'polite' | 'asse
 }
 
 /**
+ * `document.querySelector` that never throws on a malformed selector.
+ *
+ * `step.target` is consumer/CMS-supplied, so an invalid selector (e.g.
+ * `"[unclosed"` or `":::"`) would otherwise throw a `SyntaxError` inside the
+ * highlight/announce path on every navigation to that step — dropping the
+ * highlight ring + screen-reader announcement and surfacing as an unhandled
+ * promise rejection. Degrade gracefully instead. (Security audit 2026-06-22, #2.)
+ */
+function safeQuerySelector(selector: string): HTMLElement | null {
+  try {
+    return document.querySelector(selector) as HTMLElement | null
+  }
+  catch {
+    if (import.meta.dev) {
+      console.warn(`[nuxt-guided-tour] Invalid target selector, skipping: ${selector}`)
+    }
+    return null
+  }
+}
+
+/**
  * Creates a tour instance with the provided configuration.
  */
 export function useTour(config: TourConfig): UseTourReturn {
@@ -112,7 +133,7 @@ export function useTour(config: TourConfig): UseTourReturn {
     const step = currentStep.value
     if (!step) return
 
-    const el = document.querySelector(step.target) as HTMLElement | null
+    const el = safeQuerySelector(step.target)
     if (el && step.highlight !== false) {
       el.setAttribute('data-tour-active', 'true')
 
@@ -248,7 +269,7 @@ export function useTour(config: TourConfig): UseTourReturn {
     onMounted(() => {
       setTimeout(() => {
         for (const step of steps) {
-          const el = document.querySelector(step.target)
+          const el = safeQuerySelector(step.target)
           if (!el) {
             console.warn(`[nuxt-guided-tour] Missing target for step "${step.id}": ${step.target}`)
           }

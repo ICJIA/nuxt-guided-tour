@@ -32,6 +32,23 @@ export interface ModuleOptions {
   highlightColorBright?: string
 }
 
+/**
+ * Allowlist of safe CSS color syntaxes: hex, the standard functional color
+ * notations, `var()`, and bare keyword colors. Used to validate the build-time
+ * `highlightColor` options before they are interpolated into an inline
+ * `<style>` block. Without this, a value piped in from untrusted config (e.g.
+ * `highlightColor: process.env.BRAND_COLOR`) could contain `}` / `{` / `;` and
+ * break out of the `:root{}` rule to inject arbitrary CSS rules. Anything that
+ * does not match falls back to the default. (Security audit 2026-06-22, #1.)
+ */
+const SAFE_COLOR_RE
+  = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$|^(?:rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color|color-mix|var)\([^;{}<>]*\)$|^[a-z]+$/i
+
+function sanitizeColor(input: string | undefined, fallback: string): string {
+  const value = typeof input === 'string' ? input.trim() : ''
+  return SAFE_COLOR_RE.test(value) ? value : fallback
+}
+
 export default defineNuxtModule<ModuleOptions>({
   meta: {
     name: 'nuxt-guided-tour',
@@ -70,9 +87,15 @@ export default defineNuxtModule<ModuleOptions>({
     // Push tour CSS
     nuxt.options.css.push(resolve('./runtime/styles/tour.css'))
 
-    // Inject highlight color overrides if customised
-    const base = options.highlightColor ?? '#7c3aed'
-    const bright = options.highlightColorBright ?? `color-mix(in srgb, ${base} 60%, white)`
+    // Inject highlight color overrides if customised. Both values are validated
+    // against a strict color allowlist first (see sanitizeColor) because they
+    // are interpolated into an inline <style> block. The fallback matches the
+    // green default so an invalid/unsafe value degrades gracefully.
+    const base = sanitizeColor(options.highlightColor, '#22c55e')
+    const bright = sanitizeColor(
+      options.highlightColorBright,
+      `color-mix(in srgb, ${base} 60%, white)`
+    )
 
     nuxt.options.app.head = nuxt.options.app.head || {}
     const head = nuxt.options.app.head as { style?: Array<{ textContent: string }> }

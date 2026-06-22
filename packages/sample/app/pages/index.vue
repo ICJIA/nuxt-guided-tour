@@ -21,29 +21,30 @@ function restartTour() {
 <template>
   <div class="sample-app">
     <!--
-      STEP 1: Header
-      data-tour="header" marks this element as a tour target.
-      The tour.config.ts step with id:"header" will highlight this element.
+      Header. Each child below carries a data-tour="step-id" attribute that a
+      step in tour.config.ts targets via `target: '[data-tour="step-id"]'`.
     -->
-    <header data-tour="header" class="sample-header">
+    <header class="sample-header">
       <div class="header-inner">
-        <h1 class="logo">SampleApp</h1>
+        <h1 data-tour="logo" class="logo">SampleApp</h1>
         <nav class="header-nav">
           <a href="#" data-tour="nav-home">Home</a>
           <a href="#" data-tour="nav-about">About</a>
           <a href="#" data-tour="nav-contact">Contact</a>
           <!--
-            TourTrigger: A pre-built button to restart the tour.
-            You can place this anywhere in your UI.
+            TourTrigger: a pre-built button to restart the tour. The wrapping
+            span carries data-tour="tour-button" so the ring targets it.
           -->
-          <TourTrigger
-            label="Tour"
-            icon="i-heroicons-question-mark-circle"
-            variant="soft"
-            color="primary"
-            size="sm"
-            @click="restartTour"
-          />
+          <span data-tour="tour-button" class="tour-trigger-wrap">
+            <TourTrigger
+              label="Tour"
+              icon="i-heroicons-question-mark-circle"
+              variant="soft"
+              color="primary"
+              size="sm"
+              @click="restartTour"
+            />
+          </span>
           <a
             href="https://github.com/ICJIA/nuxt-guided-tour"
             target="_blank"
@@ -57,10 +58,7 @@ function restartTour() {
       </div>
     </header>
 
-    <!--
-      STEP 2: Hero Section
-      data-tour="hero" makes this a tour target.
-    -->
+    <!-- Hero — a "bottom" popover points down into the page from here. -->
     <section data-tour="hero" class="sample-hero">
       <h2 class="hero-title">Build Amazing Apps</h2>
       <p class="hero-description">
@@ -69,9 +67,29 @@ function restartTour() {
       </p>
     </section>
 
-    <!-- Launch Tour Card -->
+    <!-- Quick stats — a compact row of facts, highlighted as one step. -->
+    <section data-tour="stats" class="sample-stats">
+      <div class="stat">
+        <span class="stat-value">~11.5 kB</span>
+        <span class="stat-label">gzipped</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">WCAG 2.1 AA</span>
+        <span class="stat-label">accessible</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">Nuxt 3 &amp; 4</span>
+        <span class="stat-label">compatible</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">0</span>
+        <span class="stat-label">runtime deps added</span>
+      </div>
+    </section>
+
+    <!-- Launch Tour Card — clicking it restarts the tour. -->
     <section class="tour-launch-section">
-      <div class="tour-launch-card" role="button" tabindex="0" @click="restartTour" @keydown.enter="restartTour">
+      <div data-tour="launch-card" class="tour-launch-card" role="button" tabindex="0" @click="restartTour" @keydown.enter="restartTour">
         <UIcon name="i-heroicons-play-circle" class="tour-launch-icon" />
         <h3 class="tour-launch-title">Take the Guided Tour</h3>
         <p class="tour-launch-description">
@@ -81,9 +99,8 @@ function restartTour() {
     </section>
 
     <!--
-      STEP 3: Features Grid
-      data-tour="features" marks the entire grid as one tour target.
-      You could also put data-tour on individual cards for more granular steps.
+      Features grid — highlighted as one region. You could instead put
+      data-tour on each .feature-card for granular, card-by-card steps.
     -->
     <section data-tour="features" class="sample-features">
       <h3 class="section-title">Features</h3>
@@ -106,10 +123,7 @@ function restartTour() {
       </div>
     </section>
 
-    <!--
-      STEP 4: Call to Action
-      data-tour="cta" on a button element.
-    -->
+    <!-- Call to action — data-tour="cta" sits on the button itself. -->
     <section class="sample-cta-section">
       <UButton
         data-tour="cta"
@@ -122,10 +136,7 @@ function restartTour() {
       </UButton>
     </section>
 
-    <!--
-      STEP 5: Footer
-      data-tour="footer" marks the footer.
-    -->
+    <!-- Footer — the final step; a "top" popover points up from here. -->
     <footer data-tour="footer" class="sample-footer">
       <p>nuxt-guided-tour sample site &mdash; MIT License</p>
       <p class="footer-hint">
@@ -212,6 +223,10 @@ body {
   color: var(--ui-text);
 }
 
+.tour-trigger-wrap {
+  display: inline-flex;
+}
+
 /* Hero */
 .sample-hero {
   text-align: center;
@@ -239,6 +254,39 @@ body {
   background: var(--ui-bg-elevated);
   border-radius: 0.25rem;
   font-size: 0.9em;
+}
+
+/* Quick stats */
+.sample-stats {
+  max-width: 960px;
+  margin: 0 auto 1rem;
+  padding: 0 2rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1rem;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 1.25rem 1rem;
+  background: var(--ui-bg-elevated);
+  border: 1px solid var(--ui-border);
+  border-radius: 0.75rem;
+  text-align: center;
+}
+
+.stat-value {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--ui-primary);
+}
+
+.stat-label {
+  font-size: 0.8125rem;
+  color: var(--ui-text-muted);
 }
 
 /* Tour Launch Card */

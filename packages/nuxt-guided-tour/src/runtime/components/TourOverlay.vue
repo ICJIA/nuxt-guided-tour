@@ -6,6 +6,7 @@
  */
 
 import type { TourStep, TourProgress } from '../types'
+import { trapTabKey } from '../utils/focus-trap'
 
 const props = defineProps<{
   isActive: boolean
@@ -28,6 +29,10 @@ const dialogStyle = computed(() => {
 
 function handleGlobalKeydown(event: KeyboardEvent) {
   if (!props.isActive) return
+  if (event.key === 'Tab') {
+    trapTabKey(event, dialogRef.value)
+    return
+  }
   switch (event.key) {
     case 'Escape':
       event.preventDefault()

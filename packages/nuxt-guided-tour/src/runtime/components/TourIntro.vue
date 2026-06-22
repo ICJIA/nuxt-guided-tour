@@ -7,6 +7,7 @@
  */
 
 import type { IntroSlide } from '../types'
+import { trapTabKey } from '../utils/focus-trap'
 
 const props = withDefaults(defineProps<{
   isVisible: boolean
@@ -48,6 +49,10 @@ watch(currentSlide, () => {
 
 function handleKeydown(event: KeyboardEvent) {
   if (!props.isVisible) return
+  if (event.key === 'Tab') {
+    trapTabKey(event, dialogRef.value)
+    return
+  }
   if (event.key === 'Escape') {
     event.preventDefault()
     emit('skip')

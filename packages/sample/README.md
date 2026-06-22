@@ -77,7 +77,9 @@ export default defineNuxtConfig({
 })
 ```
 
-This auto-imports all `Tour*` components and the `useTour()` composable.
+This auto-imports all `Tour*` components and the `useGuidedTour()` composable.
+(The composable is auto-imported as `useGuidedTour` to avoid colliding with
+`@nuxt/ui` v4's built-in `useTour`.)
 
 ### Step 2: Mark elements with `data-tour` attributes
 
@@ -98,7 +100,7 @@ These are plain HTML data attributes — they don't affect styling or behavior u
 Create a `tour.config.ts` file mapping each `data-tour` attribute to a step:
 
 ```typescript
-import type { TourConfig } from 'nuxt-guided-tour/dist/runtime/types'
+import type { TourConfig } from 'nuxt-guided-tour/types'
 
 export const tourConfig: TourConfig = {
   version: 1,              // Increment to force re-display

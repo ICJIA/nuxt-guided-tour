@@ -11,10 +11,6 @@ A guided tour/onboarding module for Nuxt applications. WCAG 2.1 AA compliant wit
 
 **[Live Demo](https://nuxt-guided-tour.netlify.app)**
 
-<p align="center">
-  <img src="assets/tour-screenshot.png" alt="Tour step highlighting the About nav link with a green glow ring" width="720">
-</p>
-
 > **Nuxt-specific** — This module is built on `@nuxt/kit` and requires Nuxt 3 or 4. It is not a framework-agnostic library. It relies on [Nuxt UI](https://ui.nuxt.com) for popover/dialog components and [VueUse](https://vueuse.org) for reactive utilities. If you need a guided tour for a non-Nuxt project, consider libraries like [Shepherd.js](https://shepherdjs.dev) or [Driver.js](https://driverjs.com).
 
 ## Features
@@ -275,7 +271,7 @@ The theme file documents every available variable with descriptions and preset c
 
 ## Package Size
 
-The published npm package is **~11.5 kB** gzipped (~53 kB unpacked, 23 files). Its two dependencies (`@nuxt/kit` and `@nuxt/schema`) are already part of every Nuxt project, so in practice the module adds only its own CSS, 4 Vue components, 1 composable, and type definitions — no new transitive dependencies.
+The published npm package is **~13 kB** gzipped (~58 kB unpacked, 25 files). Its two dependencies (`@nuxt/kit` and `@nuxt/schema`) are already part of every Nuxt project, so in practice the module adds only its own CSS, 4 Vue components, 1 composable, a small focus-trap helper, and type definitions — no new transitive dependencies.
 
 ---
 
@@ -392,19 +388,28 @@ yarn workspace nuxt-guided-tour-docs dev
 
 ## Publishing to npm
 
-A publish script is included at `packages/nuxt-guided-tour/publish.sh`. It bumps the version, builds, runs a dry run, and publishes on confirmation.
+The publish script lives at the **repo root** (`./publish.sh`) so you can run it
+right after committing, without `cd`-ing into `packages/`. It bumps the module
+version, verifies a matching `CHANGELOG.md` entry, builds, runs a dry run, and
+publishes on confirmation.
 
 ```bash
-cd packages/nuxt-guided-tour
-./publish.sh
+# from the monorepo root
+./publish.sh              # bump patch and publish (default)
+./publish.sh minor        # bump minor and publish
+./publish.sh major        # bump major and publish
+./publish.sh minor 123456 # pass a 2FA OTP (skips the confirm prompt)
+./publish.sh --dry-run    # build + pack dry run only, no version change
 ```
 
 The script will:
-1. Show the current version and prompt for **patch**, **minor**, or **major** bump
-2. Update `package.json` and build the module
-3. Run `npm publish --dry-run`
-4. If the dry run passes, ask for confirmation before publishing
-5. If the dry run fails, revert the version automatically
+1. Preflight — confirm you're at the root, logged in to npm, the git tree is
+   clean, and the bump type is valid
+2. Bump the version in `packages/nuxt-guided-tour/package.json`
+3. Require a `CHANGELOG.md` entry for the new version (reverts the bump if missing)
+4. Build the module and run `npm publish --dry-run`
+5. Publish — after a `y/N` confirmation, or immediately if an OTP was passed
+6. Commit the bump as `release: vX.Y.Z`, tag it `vX.Y.Z`, and push
 
 ---
 
@@ -492,6 +497,63 @@ Returns tour state and navigation methods:
 | `nuxt` | `>= 3.0.0` | Yes |
 | `@nuxt/ui` | `>= 3.0.0 < 5.0.0` | Optional (only the bundled `Tour*` components need it) |
 | `@vueuse/core` | `>= 10.0.0` | Yes |
+
+## Security
+
+`nuxt-guided-tour` runs on the client and renders developer-supplied tour
+content, so it is reviewed red/blue-team style. **Most recent audit first;**
+older audits are collapsed below as they age out.
+
+### Audit — 2026-06-22 (v0.5.0) · no known vulnerabilities
+
+A full review of the shipped runtime (4 components, the composable, the module
+entry, and styles) plus a dependency scan. Headline: the module is **XSS-safe by
+construction** — every consumer-supplied string (`title`, `content`, `tip`,
+intro-slide and shortcut text) is rendered through `{{ }}` text interpolation,
+the screen-reader announcer writes via `textContent`, `localStorage` uses
+VueUse's boolean serializer (no `JSON.parse`, hence no prototype-pollution path),
+and all `window`/`document` access is SSR-guarded. Findings: two Medium, two Low,
+two informational; all actionable items are remediated and `pnpm audit --prod`
+reports no known vulnerabilities.
+
+| Severity | Category | Finding | Status |
+|----------|----------|---------|--------|
+| Medium | CSS injection | `highlightColor` / `highlightColorBright` interpolated into an inline `<style>` without validation | ✅ Fixed — strict CSS-color allowlist before injection |
+| Medium | Unhandled exception | `querySelector(step.target)` throws a `SyntaxError` on a malformed selector, dropping the highlight + announcement | ✅ Fixed — wrapped in a non-throwing helper |
+| Low | External resource | Welcome `logoUrl` could point `<img src>` at an arbitrary URL | ✅ Fixed — URL-scheme allowlist |
+| Low | Supply chain | transitive `esbuild` dev-server advisory in the docs toolchain | ✅ Fixed — pnpm override `esbuild >=0.28.1` |
+| Info | Accessibility | dialog "focus trap" set initial focus only; Tab could escape | ✅ Fixed — real Tab / Shift+Tab focus trap |
+| Info | CSP | inline `<style>` and Iconify (`api.iconify.design`) need CSP allowances | ℹ️ Documented (see the Quick Start note) |
+
+<details>
+<summary>Scope, threat model, and what came back clean</summary>
+
+**Threat model.** A developer integrates the module and passes tour config
+(`title`, `content`, `target` selector, `highlightColor`, optional `logoUrl`),
+some of which may originate from a CMS or other untrusted source.
+
+**Verified clean (no action needed):**
+
+- **XSS / HTML injection** — no `v-html` / `innerHTML` anywhere; all text is
+  `{{ }}`-interpolated and Vue-escaped.
+- **localStorage / prototype pollution** — the only persisted key uses VueUse's
+  boolean serializer, so stored values are string-compared, never parsed.
+- **SSR / hydration** — `window` / `document` / `localStorage` access is guarded
+  by `import.meta.client` / `typeof` checks; the announcer touches no DOM during
+  SSR.
+- **ReDoS** — no regular expressions are applied to config-derived strings.
+- **Announce / clickjacking** — the built-in announcer writes `textContent`; the
+  modal backdrop sits above the highlighted target, so it is not covertly
+  clickable.
+
+**CSP guidance.** The module injects one inline `<style>` (needs
+`style-src 'unsafe-inline'` or a nonce) and the bundled components resolve
+Heroicons via Iconify (needs `connect-src https://api.iconify.design`, or bundle
+`@iconify-json/heroicons` locally).
+
+</details>
+
+<!-- Add newer audits ABOVE this line; collapse older ones into <details>. -->
 
 ## License
 

@@ -5,6 +5,8 @@
  * WCAG 2.1 AA compliant with focus trap and screen reader support.
  */
 
+import { trapTabKey } from '../utils/focus-trap'
+
 const props = withDefaults(defineProps<{
   isVisible: boolean
   title?: string
@@ -31,6 +33,14 @@ const emit = defineEmits<{
 
 const dialogRef = ref<HTMLElement | null>(null)
 
+// Only allow safe URL schemes for the optional logo (http(s), protocol-relative,
+// root/relative paths, or data:image). Prevents an untrusted `logoUrl` from
+// pointing at an arbitrary external resource. (Security audit 2026-06-22, #3.)
+const safeLogoUrl = computed(() => {
+  const url = (props.logoUrl || '').trim()
+  return /^(?:https?:\/\/|\/\/|\/|\.\.?\/|data:image\/)/i.test(url) ? url : ''
+})
+
 watch(() => props.isVisible, (visible) => {
   if (visible) {
     nextTick(() => {
@@ -41,6 +51,10 @@ watch(() => props.isVisible, (visible) => {
 
 function handleKeydown(event: KeyboardEvent) {
   if (!props.isVisible) return
+  if (event.key === 'Tab') {
+    trapTabKey(event, dialogRef.value)
+    return
+  }
   if (event.key === 'Escape') {
     event.preventDefault()
     emit('skipTour')
@@ -97,9 +111,9 @@ onUnmounted(() => {
           >
             <template #header>
               <div class="welcome-header">
-                <div v-if="logoUrl" class="welcome-logo-wrapper">
+                <div v-if="safeLogoUrl" class="welcome-logo-wrapper">
                   <img
-                    :src="logoUrl"
+                    :src="safeLogoUrl"
                     :alt="logoAlt"
                     class="welcome-logo"
                   />
