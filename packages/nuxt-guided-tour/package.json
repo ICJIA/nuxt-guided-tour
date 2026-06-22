@@ -5,7 +5,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ICJIA/nuxt-guided-tour"
+    "url": "git+https://github.com/ICJIA/nuxt-guided-tour.git"
   },
   "type": "module",
   "exports": {
