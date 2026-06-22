@@ -54,7 +54,21 @@ function createBuiltInAnnouncer(): (message: string, priority?: 'polite' | 'asse
 export function useTour(config: TourConfig): UseTourReturn {
   const { steps, version, autoStart, autoStartDelay, storageKeyPrefix } = config
 
-  const storageKey = `${storageKeyPrefix}-v${version}`
+  // Validate the storage prefix so we never fall back to a shared
+  // `undefined-v1` bucket (which every misconfigured app on the origin
+  // would then collide on). Warn loudly in dev, use a namespaced fallback.
+  let prefix = storageKeyPrefix
+  if (typeof prefix !== 'string' || prefix.trim() === '') {
+    if (import.meta.dev) {
+      console.warn(
+        '[nuxt-guided-tour] `storageKeyPrefix` is required and must be a non-empty string. '
+        + 'Falling back to "nuxt-guided-tour"; set a unique prefix per tour to avoid clashes.'
+      )
+    }
+    prefix = 'nuxt-guided-tour'
+  }
+
+  const storageKey = `${prefix}-v${version}`
 
   // State
   const currentStepIndex = ref(-1)
@@ -180,25 +194,14 @@ export function useTour(config: TourConfig): UseTourReturn {
   }
 
   function markAsSeen(): void {
+    // Single source of truth: VueUse's `useLocalStorage` ref handles
+    // serialization and persistence (and is SSR-safe). No direct
+    // localStorage writes — avoids two writers desyncing on one key.
     hasCompletedTour.value = true
-    if (typeof window !== 'undefined') {
-      try {
-        localStorage.setItem(storageKey, 'true')
-      } catch {
-        // localStorage may be unavailable
-      }
-    }
   }
 
   function resetCompletion(): void {
     hasCompletedTour.value = false
-    if (typeof window !== 'undefined') {
-      try {
-        localStorage.removeItem(storageKey)
-      } catch {
-        // localStorage may be unavailable
-      }
-    }
   }
 
   function cancel(): void {
@@ -241,7 +244,7 @@ export function useTour(config: TourConfig): UseTourReturn {
   }
 
   // Development mode validation
-  if (process.dev) {
+  if (import.meta.dev) {
     onMounted(() => {
       setTimeout(() => {
         for (const step of steps) {

@@ -77,6 +77,10 @@ Add to `nuxt.config.ts`:
 export default defineNuxtConfig({
   modules: ['nuxt-guided-tour'],
   guidedTour: {
+    // Optional: auto-import name for the composable (default: 'useGuidedTour').
+    // Renamed from `useTour` to avoid colliding with @nuxt/ui v4's built-in
+    // `useTour`. Set to `false` to disable the auto-import entirely.
+    composableName: 'useGuidedTour',
     // Optional: customize the highlight ring color (default: '#22c55e' green)
     highlightColor: '#22c55e',
     // Optional: brighter variant for the pulse animation peak
@@ -86,11 +90,20 @@ export default defineNuxtConfig({
 })
 ```
 
+> **Note (`@nuxt/ui` v4):** Nuxt UI v4 ships its own, unrelated `useTour` composable.
+> To avoid an auto-import collision, this module's composable is auto-imported as
+> **`useGuidedTour`**. `@nuxt/ui`'s `useTour` keeps working. You can always import
+> ours explicitly with `import { useTour } from 'nuxt-guided-tour/composables'`.
+>
+> **Icons / CSP:** the bundled `Tour*` components use Heroicons names. Install
+> `@iconify-json/heroicons` (`-D`) to bundle them, or allow
+> `https://api.iconify.design` in your CSP `connect-src`.
+
 Define tour steps:
 
 ```ts
 // tour.config.ts
-import type { TourConfig } from 'nuxt-guided-tour/dist/runtime/types'
+import type { TourConfig } from 'nuxt-guided-tour/types'
 
 export const tourConfig: TourConfig = {
   version: 1,
@@ -122,7 +135,9 @@ Wire up components:
 ```vue
 <script setup>
 import { tourConfig } from '~/tour.config'
-const tour = useTour(tourConfig)
+// Auto-imported as `useGuidedTour` (renamed to avoid colliding with
+// @nuxt/ui v4's built-in `useTour`).
+const tour = useGuidedTour(tourConfig)
 
 onMounted(() => {
   if (tour.autoStart && !tour.hasCompletedTour.value) {
@@ -456,7 +471,11 @@ pnpm dev
 
 ## Composable
 
-### `useTour(config: TourConfig)`
+### `useGuidedTour(config: TourConfig)`
+
+Auto-imported as `useGuidedTour` (renamed from `useTour` to avoid colliding with
+`@nuxt/ui` v4's built-in `useTour`). Configurable via `guidedTour.composableName`,
+or import explicitly with `import { useTour } from 'nuxt-guided-tour/composables'`.
 
 Returns tour state and navigation methods:
 
@@ -471,7 +490,7 @@ Returns tour state and navigation methods:
 | Package | Version | Required |
 |---------|---------|----------|
 | `nuxt` | `>= 3.0.0` | Yes |
-| `@nuxt/ui` | `>= 3.0.0` | Yes |
+| `@nuxt/ui` | `>= 3.0.0 < 5.0.0` | Optional (only the bundled `Tour*` components need it) |
 | `@vueuse/core` | `>= 10.0.0` | Yes |
 
 ## License

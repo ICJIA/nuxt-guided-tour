@@ -1,4 +1,4 @@
-import type { TourConfig, IntroSlide } from 'nuxt-guided-tour/dist/runtime/types'
+import type { TourConfig, IntroSlide } from 'nuxt-guided-tour/types'
 
 /**
  * Intro slides shown before the guided tour begins.

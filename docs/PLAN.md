@@ -167,7 +167,7 @@ nuxt-guided-tour/
 The built-in announcer creates a visually-hidden `<div>` with `aria-live="polite"` appended to `<body>`. Consuming apps can override by passing their own `announce` function in `TourConfig`. The ICJIA app would do:
 ```ts
 const { announce } = useAccessibility()
-const tour = useTour({ ...tourConfig, announce })
+const tour = useGuidedTour({ ...tourConfig, announce })
 ```
 
 ### `useLocalStorage` (Step 5)
