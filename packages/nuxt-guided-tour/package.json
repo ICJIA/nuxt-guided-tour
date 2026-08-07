@@ -57,7 +57,7 @@
     "@nuxt/ui": "^4.9.0",
     "@vueuse/core": "^14.3.0",
     "@vueuse/nuxt": "^14.3.0",
-    "nuxt": "^4.4.8",
+    "nuxt": "^4.5.1",
     "typescript": "^5.9.3",
     "vue-tsc": "^3.3.5"
   }
